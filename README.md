@@ -24,14 +24,17 @@
 **Windows (vcpkg):**
 ```bash
 vcpkg install glfw3:x64-windows glm:x64-windows
+```
 
 **Linux (Ubuntu/Debian):**
 ```bash
 sudo apt-get install libglfw3-dev libglm-dev libvulkan-dev glslc
+```
 
 **macOS:**
 ```bash
 brew install glfw glm
+```
 
 ### Сборка
 
