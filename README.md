@@ -38,16 +38,19 @@ brew install glfw glm
 
 ### Сборка
 
+```bash
 mkdir build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release
 cmake --build . -j
+```
 
 ### Запуск
-
+```bash
 ./ParticleVulkan
+```
 
 ### Управление
 
 - Мышь — притягивает частицы к курсору
 - = — добавить 100 частиц
-- - — удалить 100 частиц
+- \- — удалить 100 частиц
