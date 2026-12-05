@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-linux:
+    name: Build (Linux / Vulkan SDK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglfw3-dev libvulkan-dev ninja-build
+          wget -qO - https://packages.lunarg.com/lunarg-signing-key-pub.asc | sudo apt-key add -
+          sudo wget -qO /etc/apt/sources.list.d/lunarg-vulkan-jammy.list \
+            https://packages.lunarg.com/vulkan/jammy/lunarg-vulkan-jammy.list
+          sudo apt-get update && sudo apt-get install -y vulkan-sdk || true
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build -j
+
+  build-windows:
+    name: Build (Windows / MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Vulkan SDK уже предустановлен на windows-latest runner'ах,
+      # но проверяем и ставим при необходимости.
+      - name: Install Vulkan SDK
+        run: |
+          choco install vulkan-sdk -y --no-progress
+          echo "VULKAN_SDK=$env:VULKAN_SDK" >> $env:GITHUB_ENV
+
+      - name: Configure (Visual Studio generator)
+        run: cmake -B build -A x64
+
+      - name: Build (Release)
+        run: cmake --build build --config Release
+
+      - name: Upload executable + shaders
+        uses: actions/upload-artifact@v4
+        with:
+          name: ParticleVulkan-win-x64
+          path: |
+            build/Release/ParticleVulkan.exe
+            build/Release/shaders/
